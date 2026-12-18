@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+base="${APPDIR:-$(dirname "$(readlink -f "$0")")}/usr"
+export LD_LIBRARY_PATH="$base/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export QT_PLUGIN_PATH="$base/plugins"
+export QML2_IMPORT_PATH="$base/qml"
+export QML_IMPORT_PATH="$base/qml"
+unset QT_QPA_PLATFORMTHEME
+# Bundled Qt can render a black window with newer Wayland graphics drivers.
+# Use the software scene graph on Wayland unless the user selects a backend.
+if [ -n "${WAYLAND_DISPLAY:-}" ] || [ "${XDG_SESSION_TYPE:-}" = wayland ]; then
+    case "${QT_QPA_PLATFORM:-wayland}" in
+        wayland*) export QT_QUICK_BACKEND="${QT_QUICK_BACKEND:-software}" ;;
+    esac
+fi
+exec "$base/bin/hibiki" "$@"

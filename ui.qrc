@@ -1,0 +1,15 @@
+<RCC><qresource prefix="/">
+  <file>ui/Main.qml</file>
+  <file>ui/Transport.qml</file>
+  <file>ui/Field.qml</file>
+  <file>ui/Btn.qml</file>
+  <file>ui/Browser.qml</file>
+  <file>ui/Cover.qml</file>
+  <file>ui/Glyph.qml</file>
+  <file>ui/Txt.qml</file>
+  <file>ui/Welcome.qml</file>
+  <file>ui/Bar.qml</file>
+  <file>ui/Dialogs.qml</file>
+  <file>ui/logo.svg</file>
+  <file>ui/sleeve.svg</file>
+</qresource></RCC>

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hibiki
+Comment=Local music player
+Comment[pt_BR]=Reprodutor de música local
+Exec=hibiki
+Icon=hibiki
+Categories=AudioVideo;Audio;Player;
+Terminal=false
