@@ -15,7 +15,7 @@ cleanup() {
         wait "$pid" 2>/dev/null || true
     fi
     kill "$xvfb" 2>/dev/null || true
-    cat "$HOME/hibiki.log"
+    if [[ -f "$HOME/hibiki.log" ]]; then cat "$HOME/hibiki.log"; fi
 }
 trap cleanup EXIT
 sleep 1
@@ -23,7 +23,8 @@ mkdir -p "$HOME/Music/Album"
 ffmpeg -v error -f lavfi -i sine=frequency=440:duration=3 -metadata title='Folder test' -c:a flac "$HOME/Music/Album/Folder.flac"
 ffmpeg -v error -f lavfi -i sine=frequency=880:duration=3 -metadata title='File test' -c:a flac "$HOME/Music/Loose.flac"
 pulseaudio --daemonize=yes --exit-idle-time=-1 -n --load=module-native-protocol-unix --load='module-null-sink sink_name=test rate=48000'
-/src/dist/Hibiki-x86_64.AppImage --appimage-extract-and-run >"$HOME/hibiki.log" 2>&1 &
+(cd "$HOME" && /src/dist/Hibiki-x86_64.AppImage --appimage-extract >/dev/null)
+"$HOME/squashfs-root/AppRun" >"$HOME/hibiki.log" 2>&1 &
 pid=$!
 window=$(timeout 20s xdotool search --sync --name '^Hibiki$' | head -1)
 sleep 1

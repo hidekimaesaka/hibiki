@@ -101,7 +101,7 @@ A interface usa propriedades e métodos expostos por objetos C++ ao contexto QML
 | `ui/Transport.qml`, `ui/Dialogs.qml` | Controles de reprodução e diálogos. |
 | `ui/Btn.qml`, `ui/Cover.qml`, `ui/Glyph.qml`, `ui/Txt.qml`, `ui/Field.qml`, `ui/Bar.qml` | Componentes visuais reutilizáveis. |
 | `ui.qrc` | Recursos incorporados no executável. |
-| `tests/checks.cpp`, `tests/virtual.sh` | Casos de teste e ambiente de áudio virtual. |
+| `tests/checks.cpp`, `tests/virtual.sh`, `tests/package-smoke.sh` | Casos de teste, áudio virtual e validação da interface do AppImage. |
 | `packaging/` | Receitas de compilação e distribuição para Linux e Windows. |
 
 ## Guia de uso detalhado
@@ -253,6 +253,14 @@ docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/src" -e HOME=/tmp hibiki-test b
 docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/src" -e HOME=/tmp hibiki-builder:24.04 bash packaging/linux.sh build-linux/hibiki
 ```
 
+Para testar o AppImage pronto, execute o teste de interface em um ambiente isolado com Xvfb. Ele clica no botão **Adicionar pasta**, seleciona uma pasta com um FLAC gerado por FFmpeg, importa um segundo arquivo pelo diálogo de seleção, inicia a reprodução e verifica o cancelamento. As asserções consultam o catálogo SQLite e verificam o processo e os logs.
+
+```sh
+docker run --init --rm -u "$(id -u):$(id -g)" -v "$PWD:/src" -e HOME=/tmp hibiki-test bash tests/package-smoke.sh
+```
+
+O módulo `Qt.labs.folderlistmodel` é incluído explicitamente nos dois pacotes porque os diálogos de arquivos e pastas do Qt dependem dele. A aparência Fusion usa a paleta escura do aplicativo.
+
 O script verifica o SHA-256 do runtime do AppImage. Caso o lançamento contínuo mude, confira o hash no projeto oficial antes de atualizar o valor em `packaging/linux.sh`.
 
 ### Instalador Windows por compilação cruzada
@@ -273,7 +281,7 @@ A validação para uma versão estável deve incluir a execução em hardware de
 
 ## Validação e estado da versão
 
-A versão inicial é 0.1.0. Os testes automatizados abrangem importação, atualização e relocalização de arquivos, listas, favoritos, decodificação, transição gapless, reprodução compartilhada em saída virtual e pesquisa em 50 mil registros. O caso opcional de preview usa uma fixture local quando configurada. O cenário de integração no Linux usa PulseAudio virtual e um dispositivo ALSA de arquivo. O AppImage foi aberto no KDE Wayland com renderização por software. O Windows é compilado de forma cruzada; a execução em um PC Windows e a saída exclusiva em DAC real ainda requerem validação.
+A versão inicial é 0.1.0. Os testes automatizados abrangem importação, atualização e relocalização de arquivos, listas, favoritos, decodificação, transição gapless, reprodução compartilhada em saída virtual e pesquisa em 50 mil registros. O caso opcional de preview usa uma fixture local quando configurada. O cenário de integração no Linux usa PulseAudio virtual e um dispositivo ALSA de arquivo. O AppImage foi aberto no KDE Wayland com renderização por software. O teste de interface do pacote usa Xvfb e arquivos de áudio sintéticos para verificar importação por pasta, seleção de arquivo, reprodução e cancelamento. O Windows é compilado de forma cruzada; a execução em um PC Windows e a saída exclusiva em DAC real ainda requerem validação.
 
 ## Dependências e distribuição
 
