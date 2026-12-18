@@ -2,23 +2,28 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
+import QtQml.Models
 
 ApplicationWindow {
     id: app
     visible: true
-    width: 1240; height: 806
+    width: 1440; height: 900
     minimumWidth: mini?510:940; minimumHeight:mini?96:660
     title: player.current.title ? player.current.title+" · Hibiki":"Hibiki"
-    color: "#141617"
-    font.family: Qt.platform.os==="windows"?"Segoe UI":"DejaVu Sans"
-    palette.window: "#202324"; palette.base:"#141617";palette.text:"#ecefeb"
-    palette.button:"#2d3030";palette.buttonText:"#eeeeee";palette.windowText:"#eeeeee"
-    palette.light:"#303435";palette.midlight:"#414645";palette.mid:"#343939"
-    palette.dark:"#141617";palette.shadow:"#080909";palette.alternateBase:"#252929"
-    palette.highlight: "#46543d";palette.highlightedText:"#ffffff"
+    color: "#050505"
+    font.family: Qt.platform.os==="windows"?"Segoe UI":"Liberation Sans"
+    palette.window: "#111111"; palette.base:"#080808"; palette.text:"#f2f2f2"
+    palette.button:"#202020";palette.buttonText:"#eeeeee";palette.windowText:"#eeeeee"
+    palette.light:"#292929";palette.midlight:"#363636";palette.mid:"#292929"
+    palette.dark:"#080808";palette.shadow:"#000000";palette.alternateBase:"#181818"
+    palette.highlight: "#3a3a3a";palette.highlightedText:"#ffffff"
+    palette.toolTipBase:"#151515";palette.toolTipText:"#eeeeee"
     property color accent:lib.tint()
     onAccentChanged:lib.setTint(accent.toString())
-    property color muted:"#9da6a2"
+    property color muted:"#a4a4a4"
+    property color hairline:"#555555"
+    property int transportHeight:mini?96:Math.max(112,Math.min(146,height*.15))
+    property bool searchOpen:false
     property bool mini:false
     property bool full:false
     property rect original
@@ -33,9 +38,9 @@ ApplicationWindow {
     property bool grid:["home","albums","artists","folders","genres","years"].indexOf(page)>=0
     property bool isQueue:page==="queue"
     property var model:isQueue?playQueue:tracks
-    property var names:({home:"Início",albums:"Álbuns",artists:"Artistas",songs:"Músicas",folders:"Pastas",favorites:"Favoritas",
+    property var names:({home:"Biblioteca",albums:"Álbuns",artists:"Artistas",songs:"Músicas",folders:"Pastas",favorites:"Favoritas",
         history:"Histórico",duplicates:"Possíveis duplicatas",missing:"Arquivos ausentes",queue:"Fila de reprodução",genres:"Gêneros",years:"Anos"})
-    property var tintSet:["#bcf582","#ffad76","#bba6ff","#83d6ff","#ffc2cf"]
+    property var tintSet:["#ffffff","#ffad76","#bba6ff","#83d6ff","#ffc2cf"]
     function duration(ms) {
         var s=Math.floor((Number(ms)||0)/1000)
         return Math.floor(s/60)+":"+(s%60<10?"0":"")+s%60
@@ -48,7 +53,7 @@ ApplicationWindow {
     function go(p,k,title,back) {
         if(!back && (p!==page || String(k)!==key)) stack=stack.concat([{page:page,key:key,title:heading}]).slice(-40)
         page=p;key=k===undefined?"":String(k);heading=title||""
-        filter="";order="";search.clear(); first={}; reload()
+        filter="";order="";search.clear(); searchOpen=false; first={}; reload()
         browser.scrollToStart()
     }
     function previous() {
@@ -57,6 +62,7 @@ ApplicationWindow {
         stack=stack.slice(0,-1)
         go(item.page,item.key,item.title,true)
     }
+    function openSearch(){searchOpen=true;search.forceActiveFocus();search.selectAll()}
     function pickFolder(){folder.open()}
     function pickFiles(){files.open()}
     function pickM3u(){m3u.open()}
@@ -77,7 +83,10 @@ ApplicationWindow {
         if(full) showFullScreen()
         else showNormal()
     }
-    Component.onCompleted:reload()
+    Component.onCompleted:{
+        if(player.current.albumKey) go("album",player.current.albumKey,player.current.album,true)
+        else reload()
+    }
     Connections {
         target:lib
         function onNotice(message){app.notice(message)}
@@ -93,7 +102,7 @@ ApplicationWindow {
     Shortcut {sequence:"Space";enabled:!search.activeFocus && !dialogs.editing;onActivated:player.toggle()}
     Shortcut {sequence:"Ctrl+Right";onActivated:player.step(1)}
     Shortcut {sequence:"Ctrl+Left";onActivated:player.step(-1)}
-    Shortcut {sequence:"Ctrl+F";onActivated:{search.forceActiveFocus();search.selectAll()}}
+    Shortcut {sequence:"Ctrl+F";onActivated:app.openSearch()}
     Shortcut {sequence:"Ctrl+O";onActivated:files.open()}
     Shortcut {sequence:"Ctrl+N";onActivated:app.editList({})}
     Shortcut {sequence:"F5";onActivated:lib.scan([],true)}
@@ -116,79 +125,92 @@ ApplicationWindow {
         id:drop;anchors.fill:parent
         onDropped:function(event) { if(event.hasUrls) {lib.scan(event.urls,false);event.acceptProposedAction()} }
     }
-    RowLayout {
-        anchors.fill:parent; anchors.bottomMargin:96; spacing:0
+    ColumnLayout {
+        anchors.fill:parent;anchors.bottomMargin:app.transportHeight;spacing:0
         visible:!app.mini && !app.full
-        Rectangle {
-            Layout.preferredWidth:app.width>1100?224:194; Layout.fillHeight:true
-            color:"#101213"
-            ColumnLayout {
-                anchors.fill:parent;anchors.margins:14;spacing:4
-                Row {
-                    Layout.leftMargin:12;Layout.topMargin:10;Layout.bottomMargin:24;spacing:11
-                    Image {source:"logo.svg";width:33;height:33;sourceSize.width:80}
-                    Txt {text:"Hibiki";px:24;font.bold:true;font.letterSpacing:-1; height:33}
-                }
-                Repeater {
-                    model:["home","albums","artists","songs","folders","favorites","history"]
-                    Btn {Layout.fillWidth:true;leading:true;glyph:modelData;text:app.names[modelData];ink:"#adb5b2";active:app.page===modelData;onClicked:app.go(modelData)}
-                }
-                Rectangle {Layout.fillWidth:true;Layout.topMargin:12;Layout.bottomMargin:6;Layout.preferredHeight:1;color:"#282b2b"}
-                RowLayout {
-                    Layout.fillWidth:true;Layout.leftMargin:14
-                    Txt {text:"PLAYLISTS";font.letterSpacing:1.6;strong:true;px:11;color:app.muted;Layout.fillWidth:true}
-                    Btn {glyph:"plus";tip:"Criar playlist ou coleção";onClicked:app.editList({})}
-                }
-                ListView {
-                    Layout.fillWidth:true;Layout.fillHeight:true;clip:true;spacing:4
-                    model:lib.lists
-                    delegate:Column {
-                        width:ListView.view.width; spacing:3
-                        Txt {text:modelData.section||"";width:parent.width-14;x:14;height:26;visible:!!text && (index===0 || lib.lists[index-1].section!==text);strong:true;px:12;color:app.muted}
-                        Btn {
-                            width:parent.width;leading:true;glyph:modelData.collection?"folders":"queue";text:modelData.title
-                            tip:modelData.title;active:app.page==="list"&&String(modelData.id)===app.key
-                            onClicked:app.go("list",modelData.id)
-                        }
-                    }
-                    Txt {visible:!lib.lists.length;text:"Nenhuma playlist";px:13;color:"#78817c";x:14;y:8}
-                    ScrollBar.vertical:ScrollBar{}
-                }
-                Btn {Layout.fillWidth:true;glyph:"gear";ink:"#b1b7b4";text:"Configurações";leading:true;onClicked:app.settings()}
-            }
-        }
-        ColumnLayout {
-            Layout.fillWidth:true;Layout.fillHeight:true; Layout.margins:app.width>1100?34:22; Layout.topMargin:22;spacing:23
+        Item {
+            Layout.fillWidth:true;Layout.preferredHeight:Math.max(65,Math.min(82,app.height*.09))
             RowLayout {
-                Layout.fillWidth:true;spacing:12
-                Btn {glyph:"back";tip:"Voltar";enabled:app.stack.length>0;onClicked:app.previous()}
-                Field {
-                    id:search;Layout.preferredWidth:400;Layout.fillWidth:true; Layout.maximumWidth:420
-                    placeholderText:"Buscar músicas, artistas ou álbuns";leftPadding:41;rightPadding:36
-                    visible:!app.isQueue
-                    Glyph {name:"search";x:14;anchors.verticalCenter:parent.verticalCenter;ink:app.muted;size:17}
-                    Btn {anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;visible:!!search.text;glyph:"close";size:14;onClicked:search.clear()}
-                    onTextChanged:searchTimer.restart()
-                    onAccepted:focus=false
-                    Keys.onEscapePressed:{clear();focus=false}
-                    Timer {id:searchTimer;interval:220;onTriggered:app.reload()}
+                anchors.fill:parent;anchors.leftMargin:app.width*.038;anchors.rightMargin:app.width*.028;spacing:12
+                Item {
+                    Layout.preferredWidth:brand.implicitWidth;Layout.preferredHeight:brand.implicitHeight;Layout.alignment:Qt.AlignVCenter
+                    Row {
+                        id:brand;spacing:14
+                        Txt {text:"hibiki";px:34;font.letterSpacing:2.5;anchors.verticalCenter:parent.verticalCenter}
+                        Txt {text:"響";px:29;anchors.verticalCenter:parent.verticalCenter}
+                    }
+                    MouseArea {anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:app.go("home")}
                 }
+                Btn {glyph:"back";tip:"Voltar";visible:app.stack.length>0;onClicked:app.previous()}
                 Item {Layout.fillWidth:true}
-                Txt {visible:lib.busy;text:"Lendo biblioteca…";px:12;color:app.accent}
+                Repeater {
+                    model:[["home","Biblioteca"],["albums","Álbuns"],["artists","Artistas"]]
+                    Btn {
+                        text:modelData[1];px:app.width>1100?24:20;rounding:0;ink:"#eeeeee"
+                        active:app.page===modelData[0] || (modelData[0]==="albums" && app.page==="album") || (modelData[0]==="artists" && app.page==="artist")
+                        onClicked:app.go(modelData[0])
+                        Rectangle {anchors.bottom:parent.bottom;anchors.horizontalCenter:parent.horizontalCenter;width:parent.width-30;height:1;color:app.accent;visible:parent.active}
+                    }
+                }
+                Btn {glyph:"search";size:28;tip:"Pesquisar (Ctrl+F)";rounding:0;onClicked:{if(app.searchOpen){search.clear();app.searchOpen=false}else app.openSearch()}}
                 Btn {
-                    text:"Importar";glyph:"plus";fill:"#26292a";onClicked:importMenu.open()
+                    glyph:"more";size:22;tip:"Biblioteca e opções";rounding:0;onClicked:libraryMenu.open()
                     Menu {
-                        id:importMenu;y:parent.height+4;x:parent.width-width;width:224
+                        id:libraryMenu;y:parent.height;x:parent.width-width;width:258
+                        MenuItem {text:"Músicas";onTriggered:app.go("songs")}
+                        MenuItem {text:"Pastas";onTriggered:app.go("folders")}
+                        MenuItem {text:"Favoritas";onTriggered:app.go("favorites")}
+                        MenuItem {text:"Histórico";onTriggered:app.go("history")}
+                        MenuItem {text:"Fila de reprodução";onTriggered:app.go("queue")}
+                        Menu {
+                            id:playlistMenu;title:"Playlists e coleções"
+                            MenuItem {text:"Criar playlist";onTriggered:app.editList({})}
+                            MenuSeparator{}
+                            Instantiator {
+                                model:lib.lists
+                                delegate:MenuItem {text:(modelData.section?modelData.section+" / ":"")+modelData.title;onTriggered:app.go("list",modelData.id)}
+                                onObjectAdded:function(index,object){playlistMenu.insertItem(index+2,object)}
+                                onObjectRemoved:function(index,object){playlistMenu.removeItem(object)}
+                            }
+                        }
+                        MenuSeparator{}
                         MenuItem {text:"Adicionar pasta";onTriggered:app.pickFolder()}
                         MenuItem {text:"Escolher músicas";onTriggered:app.pickFiles()}
                         MenuItem {text:"Importar playlist M3U8";onTriggered:app.pickM3u()}
-                        MenuSeparator{}
                         MenuItem {text:"Reler arquivos e capas";onTriggered:lib.scan([],true)}
+                        MenuSeparator{}
+                        MenuItem {text:"Miniplayer";onTriggered:app.toggleMini()}
+                        MenuItem {text:"Tela cheia";onTriggered:app.toggleFull()}
+                        MenuItem {text:"Configurações";onTriggered:app.settings()}
                     }
                 }
             }
-            Welcome {Layout.fillWidth:true;Layout.fillHeight:true;visible:!lib.total && app.page==="home"}
-            Browser {id:browser;Layout.fillWidth:true;Layout.fillHeight:true;visible:lib.total>0 || app.page!=="home"}
+            Rectangle {anchors.bottom:parent.bottom;width:parent.width;height:1;color:"#e5e5e5"}
+        }
+        RowLayout {
+            Layout.fillWidth:true;Layout.leftMargin:app.width*.08;Layout.rightMargin:app.width*.08
+            Layout.topMargin:app.searchOpen?14:0;Layout.bottomMargin:app.searchOpen?6:0
+            visible:app.searchOpen && !app.isQueue;spacing:8
+            Glyph {name:"search";ink:app.muted;size:21}
+            Field {
+                id:search;Layout.fillWidth:true;placeholderText:"Buscar músicas, artistas ou álbuns"
+                onTextChanged:searchTimer.restart()
+                onAccepted:focus=false
+                Keys.onEscapePressed:{clear();app.searchOpen=false;focus=false}
+                Timer {id:searchTimer;interval:220;onTriggered:app.reload()}
+            }
+            Btn {glyph:"close";tip:"Fechar pesquisa";onClicked:{search.clear();app.searchOpen=false}}
+        }
+        RowLayout {
+            Layout.fillWidth:true;Layout.leftMargin:app.width*.08;Layout.rightMargin:app.width*.08
+            Layout.preferredHeight:lib.busy?28:0;visible:lib.busy
+            Item {Layout.fillWidth:true}
+            Txt {text:"Lendo biblioteca…";color:app.muted;px:12}
+        }
+        Item {
+            Layout.fillWidth:true;Layout.fillHeight:true
+            Welcome {anchors.fill:parent;anchors.leftMargin:app.width*.08;anchors.rightMargin:app.width*.08;anchors.topMargin:30;anchors.bottomMargin:30;visible:!lib.total && app.page==="home"}
+            Browser {id:browser;anchors.fill:parent;anchors.leftMargin:app.width*.08;anchors.rightMargin:app.width*.08;anchors.topMargin:32;anchors.bottomMargin:32;visible:lib.total>0 || app.page!=="home"}
         }
     }
     Column {
@@ -199,10 +221,10 @@ ApplicationWindow {
         Txt {text:player.current.artist||"";color:app.muted;px:20;width:parent.width;horizontalAlignment:Text.AlignHCenter}
         Txt {text:app.quality(player.current);color:app.accent;px:14;width:parent.width;horizontalAlignment:Text.AlignHCenter}
     }
-    Transport {anchors.bottom:parent.bottom; width:parent.width;height:96}
+    Transport {anchors.bottom:parent.bottom;width:parent.width;height:app.transportHeight}
     Dialogs {id:dialogs}
-    ToolTip {id:snack;timeout:3900;parent:Overlay.overlay;x:(app.width-width)/2;y:app.height-146}
-    Rectangle {visible:drop.containsDrag;anchors.fill:parent;color:"#cc101412";border.width:3;border.color:app.accent
+    ToolTip {id:snack;timeout:3900;parent:Overlay.overlay;x:(app.width-width)/2;y:app.height-app.transportHeight-42}
+    Rectangle {visible:drop.containsDrag;anchors.fill:parent;color:"#cc000000";border.width:3;border.color:app.accent
         Txt {anchors.centerIn:parent;px:30;text:"Solte as músicas ou pastas aqui"}
     }
 }

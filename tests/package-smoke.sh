@@ -6,7 +6,7 @@ export XDG_RUNTIME_DIR=$(mktemp -d)
 export XDG_DATA_HOME="$HOME/.local/share" XDG_CONFIG_HOME="$HOME/.config"
 export QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=software DISPLAY=:88
 ulimit -c 0
-Xvfb "$DISPLAY" -ac -screen 0 1280x900x24 >"$HOME/xvfb.log" 2>&1 &
+Xvfb "$DISPLAY" -ac -screen 0 1600x1000x24 >"$HOME/xvfb.log" 2>&1 &
 xvfb=$!
 pid=
 cleanup() {
@@ -53,23 +53,23 @@ PY
 }
 
 # Click the actual welcome-page button, choose the fixture folder, and accept.
-xdotool mousemove --window "$window" 388 424 click 1
+xdotool mousemove --window "$window" 825 420 click 1
 sleep 0.7
-xdotool mousemove --window "$window" 420 275 click 1
-xdotool mousemove --window "$window" 782 579 click 1
+xdotool mousemove --window "$window" 500 322 click 1
+xdotool mousemove --window "$window" 880 626 click 1
 assert_tracks 'Folder test'
 
 # Open the multi-file picker using its public shortcut and import the loose file.
 xdotool key --window "$window" ctrl+o
 sleep 0.7
-xdotool mousemove --window "$window" 420 315 click 1
-xdotool mousemove --window "$window" 782 579 click 1
+xdotool mousemove --window "$window" 500 360 click 1
+xdotool mousemove --window "$window" 880 626 click 1
 assert_tracks 'Folder test' 'File test'
 
 # Start playback through the songs view and verify that the track enters history.
-xdotool mousemove --window "$window" 82 235 click 1
+xdotool mousemove --window "$window" 1150 232 click 1
 sleep 0.7
-xdotool mousemove --window "$window" 400 247 click --repeat 2 1
+xdotool mousemove --window "$window" 400 304 click --repeat 2 1
 python3 - "$XDG_DATA_HOME/Hibiki/Hibiki/hibiki.db" <<'PY'
 import sqlite3
 import sys
@@ -89,5 +89,5 @@ kill -0 "$pid"
 # Opening and cancelling a picker must keep the catalog and process intact.
 xdotool key --window "$window" ctrl+o
 sleep 0.7
-xdotool mousemove --window "$window" 865 579 click 1
+xdotool mousemove --window "$window" 968 626 click 1
 assert_tracks 'Folder test' 'File test'

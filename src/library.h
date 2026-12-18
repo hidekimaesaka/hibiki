@@ -26,7 +26,10 @@ public:
     Db db;
     Table table;
     Library(QString dir);
-    Q_INVOKABLE QString tint() const {return QSettings().value("accent","#bcf582").toString();}
+    Q_INVOKABLE QString tint() const {
+        const QString saved=QSettings().value("accent","#ffffff").toString();
+        return saved=="#bcf582" ? "#ffffff" : saved;
+    }
     Q_INVOKABLE void setTint(QString tint) {QSettings().setValue("accent",tint);}
     bool busy() const { return watcher.isRunning(); }
     int total() const {return size;}

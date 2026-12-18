@@ -12,4 +12,5 @@
   <file>ui/Dialogs.qml</file>
   <file>ui/logo.svg</file>
   <file>ui/sleeve.svg</file>
+  <file>ui/welcome.png</file>
 </qresource></RCC>

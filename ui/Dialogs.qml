@@ -54,8 +54,8 @@ Item {
     Popup {
         id:box;parent:Overlay.overlay;anchors.centerIn:parent
         width:490;modal:true;focus:true;padding:24
-        background:Rectangle {color:"#202324";radius:18;border.color:"#353a39"}
-        Overlay.modal:Rectangle {color:"#99070809"}
+        background:Rectangle {color:"#101010";radius:0;border.color:"#555555"}
+        Overlay.modal:Rectangle {color:"#99000000"}
         onClosed:host.chosen=-2
         contentItem:ColumnLayout {
             spacing:14
@@ -71,7 +71,7 @@ Item {
                 RowLayout {
                     visible:host.mode!=="song";spacing:18
                     Cover {Layout.preferredWidth:84;Layout.preferredHeight:84;url:host.cover;glyph:"queue"}
-                    Btn {text:"Escolher capa";glyph:"importFile";fill:"#303435";onClicked:picture.open()}
+                    Btn {text:"Escolher capa";glyph:"importFile";fill:"#222222";onClicked:picture.open()}
                     Btn {visible:!!host.cover;text:"Remover";onClicked:host.cover=""}
                 }
                 Field {id:titleField;Layout.fillWidth:true;placeholderText:"Nome";maximumLength:512}
@@ -105,7 +105,7 @@ Item {
                     Repeater {
                         model:app.tintSet
                         Rectangle {width:30;height:30;radius:15;color:modelData
-                            Glyph {anchors.centerIn:parent;visible:app.accent==parent.color;ink:"#181b19";name:"check"}
+                            Glyph {anchors.centerIn:parent;visible:app.accent==parent.color;ink:"#111111";name:"check"}
                             MouseArea {anchors.fill:parent;onClicked:app.accent=modelData}
                         }
                     }
@@ -124,7 +124,7 @@ Item {
                     ScrollBar.vertical:ScrollBar{}
                 }
                 Txt {Layout.fillWidth:true;wrapMode:Text.WordWrap;color:app.muted;px:13;text:"A saída compartilhada usa o mixer do sistema. O modo direto requer um dispositivo compatível e controle de volume externo."}
-                Btn {Layout.fillWidth:true;glyph:"signal";text:"Ver caminho do sinal";fill:"#303435";onClicked:host.signalInfo()}
+                Btn {Layout.fillWidth:true;glyph:"signal";text:"Ver caminho do sinal";fill:"#222222";onClicked:host.signalInfo()}
                 Txt {text:"Pastas monitoradas";strong:true;visible:host.roots.length>0}
                 ListView {
                     Layout.fillWidth:true;Layout.preferredHeight:Math.min(74,count*37);clip:true;model:host.roots
@@ -159,7 +159,7 @@ Item {
                 Txt {Layout.fillWidth:true;visible:host.mode==="details";wrapMode:Text.WrapAnywhere;text:parent.r.path||"";color:app.muted}
                 ColumnLayout {
                     visible:host.mode==="signal";Layout.fillWidth:true;spacing:12
-                    Rectangle {Layout.fillWidth:true;height:1;color:"#404542"}
+                    Rectangle {Layout.fillWidth:true;height:1;color:"#444444"}
                     Txt {text:host.pathInfo.backend||"Inicie a reprodução para verificar a saída.";strong:true}
                     Txt {Layout.fillWidth:true;text:host.pathInfo.name||"";wrapMode:Text.WrapAnywhere;color:app.muted}
                     Txt {visible:!!host.pathInfo.rate;text:app.quality({codec:"PCM",bits:host.pathInfo.bits,rate:host.pathInfo.rate})}
@@ -168,7 +168,7 @@ Item {
                              (player.output.startsWith("raw:")?"volume fixo":"volume "+Math.round(player.volume*100)+"%")}
                     Txt {Layout.fillWidth:true;wrapMode:Text.WordWrap;visible:!!host.pathInfo.rate;color:host.pathInfo.exact?app.accent:app.muted
                         text:host.pathInfo.exact?"PCM inteiro preservado até a saída do app.":"Reprodução bit-perfect não confirmada."}
-                    Btn {Layout.fillWidth:true;glyph:"gear";text:"Configurar saída";fill:"#303435";onClicked:host.settings()}
+                    Btn {Layout.fillWidth:true;glyph:"gear";text:"Configurar saída";fill:"#222222";onClicked:host.settings()}
                 }
             }
         }

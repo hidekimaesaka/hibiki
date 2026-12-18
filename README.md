@@ -2,11 +2,11 @@
 
 Player de música local em C++20 e Qt Quick para computadores x86-64. O uso é offline. O Hibiki não baixa músicas, não exige conta e não envia o acervo a um servidor.
 
-[Baixar a versão 0.1.0](https://github.com/hidekimaesaka/Hibiki/releases/tag/v0.1.0) · [Todas as versões](https://github.com/hidekimaesaka/Hibiki/releases) · [Reportar problema](https://github.com/hidekimaesaka/Hibiki/issues)
+[Baixar a versão 0.2.0](https://github.com/hidekimaesaka/Hibiki/releases/tag/v0.2.0) · [Todas as versões](https://github.com/hidekimaesaka/Hibiki/releases) · [Reportar problema](https://github.com/hidekimaesaka/Hibiki/issues)
 
 ## Sumário
 
-- [Visão geral e recursos](#visão-geral-da-versão-010)
+- [Visão geral e recursos](#visão-geral-da-interface)
 - [Stack tecnológica e arquitetura](#stack-tecnológica-e-decisões)
 - [Guia de uso detalhado](#guia-de-uso-detalhado)
 - [Áudio e caminho do sinal](#áudio-e-caminho-do-sinal)
@@ -16,11 +16,15 @@ Player de música local em C++20 e Qt Quick para computadores x86-64. O uso é o
 - [Validação](#validação-e-estado-da-versão)
 - [Dependências e distribuição](#dependências-e-distribuição)
 
-## Visão geral da versão 0.1.0
+## Visão geral da interface
 
 O Hibiki é um reprodutor desktop para quem mantém uma coleção própria de arquivos de áudio. A interface organiza o acervo por álbum, artista, faixa, pasta, gênero e ano. A reprodução é independente da biblioteca: uma fila de faixas pode continuar tocando enquanto o usuário navega e edita playlists.
 
 ![Tela inicial do Hibiki](docs/images/hibiki-inicio.png)
+
+![Tela de álbum durante reprodução com uma coleção de demonstração](docs/images/hibiki-album.png)
+
+A visão de álbum apresenta a capa em grande formato, título, artista e faixas, com navegação superior e controles de reprodução na base.
 
 ### Recursos disponíveis
 
@@ -31,7 +35,7 @@ O Hibiki é um reprodutor desktop para quem mantém uma coleção própria de ar
 | Playlists | Criação, edição, duplicação, ordenação manual, coleções virtuais e importação/exportação M3U8. |
 | Reprodução | Fila editável, play/pause, anterior/próxima, seek, volume, repetição e ordem aleatória. |
 | Áudio | Decodificação FFmpeg, saída compartilhada e saída direta ALSA/WASAPI, informações do caminho do sinal. |
-| Interface | Tema escuro, cor de destaque selecionável, modo compacto e tela cheia, interface em português. |
+| Interface | Tema monocromático, capas ampliadas na visão de álbum, cor de destaque selecionável, modo compacto e tela cheia, interface em português. |
 | Integração | MPRIS/D-Bus no Linux e comandos multimídia da janela no Windows. |
 | Persistência | Banco SQLite e preferências locais, restauração de fila e posição. |
 
@@ -96,7 +100,7 @@ A interface usa propriedades e métodos expostos por objetos C++ ao contexto QML
 | `src/audio.*` | Estado do player, fila, pré-carregamento, controle e motor de áudio. |
 | `src/output.*` | Descoberta e escrita nos backends Qt, ALSA e WASAPI. |
 | `src/media.cpp` | Integrações de controles multimídia dos sistemas operacionais. |
-| `ui/Main.qml` | Janela, barra lateral, navegação, pesquisa e atalhos. |
+| `ui/Main.qml` | Janela, navegação superior, pesquisa e atalhos. |
 | `ui/Welcome.qml`, `ui/Browser.qml` | Tela inicial e visões da biblioteca. |
 | `ui/Transport.qml`, `ui/Dialogs.qml` | Controles de reprodução e diálogos. |
 | `ui/Btn.qml`, `ui/Cover.qml`, `ui/Glyph.qml`, `ui/Txt.qml`, `ui/Field.qml`, `ui/Bar.qml` | Componentes visuais reutilizáveis. |
@@ -116,8 +120,8 @@ No Linux, se o arquivo estiver na pasta Downloads, abra um terminal nessa pasta 
 
 1. Organize suas músicas nas pastas que pretende manter no disco.
 2. Abra Hibiki e clique em **Adicionar pasta**. Selecione a pasta principal do acervo; a varredura percorre as subpastas.
-3. Aguarde a importação dos metadados. Use **Álbuns**, **Artistas**, **Músicas** ou **Pastas** na barra lateral para navegar.
-4. Use a barra de pesquisa no topo para filtrar a visão atual. Alterne os filtros de qualidade/formatos e as opções de ordenação quando estiverem disponíveis.
+3. Aguarde a importação dos metadados. Use **Biblioteca**, **Álbuns** e **Artistas** no cabeçalho. O menu de opções (⋯) dá acesso a músicas, pastas, favoritos e playlists.
+4. Use o ícone de lupa no topo para abrir a pesquisa e filtrar a visão atual. Alterne os filtros de qualidade/formatos e as opções de ordenação quando estiverem disponíveis.
 5. Dê duplo clique em uma faixa ou abra um álbum e clique em **Reproduzir**. A faixa atual aparece na barra inferior.
 6. Use o menu de uma faixa para ver detalhes, editar metadados locais, adicioná-la à fila ou a uma playlist. Use o coração para marcar ou desmarcar favoritas.
 
@@ -125,7 +129,7 @@ Para arquivos soltos, use **Escolher arquivos**. Também é possível arrastar a
 
 ### Playlists, coleções e fila
 
-Uma playlist mantém referências às faixas do seu catálogo e sua ordem. Clique no **+** da barra lateral, preencha o nome e opcionalmente a descrição, capa e pasta. O editor oferece uma opção de coleção virtual. Para adicionar músicas, use o menu da faixa ou a ação de adicionar o álbum completo. A ordenação manual é habilitada na ordem padrão, com pesquisa e filtros limpos. O menu de playlist oferece duplicação, edição, exportação e remoção. A fila é a ordem imediata de reprodução e pode ser reordenada independentemente da playlist. O arquivo M3U8 permite transportar referências entre players, enquanto o banco local preserva os detalhes próprios do Hibiki.
+Uma playlist mantém referências às faixas do seu catálogo e sua ordem. No menu (⋯) do cabeçalho, abra **Playlists e coleções → Criar playlist**, preencha o nome e opcionalmente a descrição, capa e pasta. O editor oferece uma opção de coleção virtual. Para adicionar músicas, use o menu da faixa ou a ação de adicionar o álbum completo. A ordenação manual é habilitada na ordem padrão, com pesquisa e filtros limpos. O menu de playlist oferece duplicação, edição, exportação e remoção. A fila é a ordem imediata de reprodução e pode ser reordenada independentemente da playlist. O arquivo M3U8 permite transportar referências entre players, enquanto o banco local preserva os detalhes próprios do Hibiki.
 
 ### Teclas e controles
 
@@ -209,8 +213,8 @@ No Windows, abra `dist/Hibiki-Setup-x64.exe`. O instalador local por usuário cr
 
 1. Em **Adicionar pasta**, escolha o diretório com suas músicas. Para importar arquivos específicos, use **Escolher arquivos**. Também é possível arrastar músicas, pastas ou uma playlist M3U8 para a janela.
 2. Abra um álbum e clique em **Reproduzir**. Clique duas vezes em uma faixa para tocar a partir dela. O ícone de coração alterna os favoritos. O menu da faixa permite editar dados locais, ver detalhes, adicionar à fila ou a uma playlist.
-3. Clique no **+** da barra lateral para criar uma playlist com nome, capa, descrição e pasta. Coleções virtuais usam a mesma estrutura, com ícone de pasta. Para adicionar o álbum inteiro, abra o álbum, limpe os filtros e clique no botão de lista com **+**. Use a alça à esquerda para reordenar faixas na ordem padrão, sem filtros. O menu no topo também exporta M3U8 com caminhos relativos quando possível.
-4. Em **Configurações**, escolha a cor e a saída. O ícone de ondas na barra inferior mostra o caminho do sinal durante a reprodução. A capa da faixa abre a tela cheia.
+3. Use **Playlists e coleções → Criar playlist** no menu (⋯) do cabeçalho para criar uma playlist com nome, capa, descrição e pasta. Coleções virtuais usam a mesma estrutura, com ícone de pasta. Para adicionar o álbum inteiro, abra o álbum, limpe os filtros e clique no botão de lista com **+**. Use a alça à esquerda para reordenar faixas na ordem padrão, sem filtros. O menu no topo também exporta M3U8 com caminhos relativos quando possível.
+4. Em **Configurações**, escolha a cor e a saída. O ícone de ondas na barra inferior mostra o caminho do sinal durante a reprodução. O ícone de tela cheia na barra de reprodução amplia a capa da faixa.
 
 Atalhos disponíveis incluem Espaço para reproduzir ou pausar, Ctrl + setas para navegar, Ctrl + O para importar, Ctrl + N para criar playlist, Ctrl + F para pesquisar na visão atual, F5 para reler arquivos e capas e F11 para tela cheia. O Linux integra controles via MPRIS. O Windows trata comandos multimídia enviados à janela.
 
@@ -281,7 +285,7 @@ A validação para uma versão estável deve incluir a execução em hardware de
 
 ## Validação e estado da versão
 
-A versão inicial é 0.1.0. Os testes automatizados abrangem importação, atualização e relocalização de arquivos, listas, favoritos, decodificação, transição gapless, reprodução compartilhada em saída virtual e pesquisa em 50 mil registros. O caso opcional de preview usa uma fixture local quando configurada. O cenário de integração no Linux usa PulseAudio virtual e um dispositivo ALSA de arquivo. O AppImage foi aberto no KDE Wayland com renderização por software. O teste de interface do pacote usa Xvfb e arquivos de áudio sintéticos para verificar importação por pasta, seleção de arquivo, reprodução e cancelamento. O Windows é compilado de forma cruzada; a execução em um PC Windows e a saída exclusiva em DAC real ainda requerem validação.
+A versão 0.2.0 atualiza a interface monocromática do Hibiki. Os testes automatizados abrangem importação, atualização e relocalização de arquivos, listas, favoritos, decodificação, transição gapless, reprodução compartilhada em saída virtual e pesquisa em 50 mil registros. O caso opcional de preview usa uma fixture local quando configurada. O cenário de integração no Linux usa PulseAudio virtual e um dispositivo ALSA de arquivo. O AppImage foi aberto no KDE Wayland com renderização por software. O teste de interface do pacote usa Xvfb e arquivos de áudio sintéticos para verificar importação por pasta, seleção de arquivo, reprodução e cancelamento. O Windows é compilado de forma cruzada; a execução em um PC Windows e a saída exclusiva em DAC real ainda requerem validação.
 
 ## Dependências e distribuição
 
