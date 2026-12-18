@@ -89,9 +89,9 @@ xdotool mousemove --window "$window" 880 626 click 1
 assert_tracks 'Folder test' 'File test'
 
 # Start playback through the songs view and verify that the track enters history.
-xdotool mousemove --window "$window" 1160 201 click 1
+xdotool mousemove --window "$window" 1180 164 click 1
 sleep 0.7
-xdotool mousemove --window "$window" 400 270 click --repeat 2 1
+xdotool mousemove --window "$window" 400 235 click --repeat 2 1
 python3 - "$XDG_DATA_HOME/Hibiki/Hibiki/hibiki.db" <<'PY'
 import sqlite3
 import sys

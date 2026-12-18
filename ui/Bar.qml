@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 Slider {
     id:s
+    property real controlScale:1
     height:24
     hoverEnabled:true
     leftPadding:0;rightPadding:0
@@ -11,7 +12,7 @@ Slider {
     }
     handle: Rectangle {
         visible:s.enabled
-        width:12;height:12;radius:6;color:app.accent
+        width:Math.max(8,12*s.controlScale);height:width;radius:width/2;color:app.accent
         x:s.leftPadding+s.visualPosition*(s.availableWidth-width);y:(s.height-height)/2
     }
 }

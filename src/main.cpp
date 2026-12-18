@@ -20,6 +20,12 @@ int main(int argc,char **argv) {
     app.setApplicationName("Hibiki");
     app.setWindowIcon(QIcon(":/ui/logo.svg"));
     app.setDesktopFileName("hibiki");
+    QFontDatabase::addApplicationFont(":/ui/fonts/Roboto-Regular.ttf");
+    QFontDatabase::addApplicationFont(":/ui/fonts/Roboto-Medium.ttf");
+    QFontDatabase::addApplicationFont(":/ui/fonts/Roboto-Bold.ttf");
+    QFont interfaceFont=app.font();
+    interfaceFont.setFamily("Roboto");
+    app.setFont(interfaceFont);
 #if defined(HIBIKI_PREVIEW) && defined(Q_OS_WIN)
     QFontDatabase::addApplicationFont("Z:/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf");
     QFontDatabase::addApplicationFont("Z:/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf");

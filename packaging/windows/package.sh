@@ -29,6 +29,7 @@ while (( ${#pending[@]} )); do
   done
 done
 mkdir -p "$stage/licenses"
+install -m644 ui/fonts/Roboto-{COPYRIGHT,LICENSE}.txt "$stage/licenses/"
 cp -a "$sdk/share/licenses/." "$stage/licenses/"
 find /work -maxdepth 1 -name '*.pkg.tar.zst' -printf '%f\n' | sort > "$stage/licenses/msys2-packages.txt"
 du -sh "$stage"

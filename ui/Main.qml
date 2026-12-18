@@ -8,14 +8,15 @@ ApplicationWindow {
     id: app
     visible: true
     width: 1440; height: 900
-    minimumWidth: mini?510:940; minimumHeight:mini?96:660
+    minimumWidth: mini?510:940; minimumHeight:mini?transportHeight:660
     title: player.current.title ? player.current.title+" · Hibiki":"Hibiki"
     color: "#050505"
-    font.family: Qt.platform.os==="windows"?"Segoe UI":"Liberation Sans"
+    font.family: "Roboto"
     font.pixelSize: scaledFont(20)
     property int fontScale:lib.fontScale()
     onFontScaleChanged:lib.setFontScale(fontScale)
     function scaledFont(px){return Math.max(11,Math.round(px*fontScale/100))}
+    function chrome(px){return Math.round(px*fontScale/100)}
     function adjustFontScale(delta){fontScale=Math.max(40,Math.min(100,fontScale+delta))}
     palette.window: "#111111"; palette.base:"#080808"; palette.text:"#f2f2f2"
     palette.button:"#202020";palette.buttonText:"#eeeeee";palette.windowText:"#eeeeee"
@@ -27,7 +28,9 @@ ApplicationWindow {
     onAccentChanged:lib.setTint(accent.toString())
     property color muted:"#a4a4a4"
     property color hairline:"#555555"
-    property int transportHeight:mini?96:Math.max(112,Math.min(146,height*.15))
+    property int headerHeight:Math.max(44,chrome(Math.max(65,Math.min(82,height*.09))))
+    property int transportHeight:mini?Math.max(60,chrome(96)):Math.max(80,chrome(Math.max(112,Math.min(146,height*.15))))
+    component ChromeBtn: Btn { proportional:true }
     property bool searchOpen:false
     property bool mini:false
     property bool full:false
@@ -72,12 +75,12 @@ ApplicationWindow {
     function pickFiles(){files.open()}
     function pickM3u(){m3u.open()}
     function editList(r){dialogs.edit("list",r)}
-    function settings(){dialogs.settings()}
+    function settings(){if(mini)toggleMini();dialogs.settings()}
     function toggleMini(){
         if(full) toggleFull()
         if(!mini){
             original=Qt.rect(x,y,width,height)
-            showNormal();mini=true; width=650;height=96
+            showNormal();mini=true; width=650;height=transportHeight
         } else {
             mini=false;width=original.width;height=original.height;x=original.x;y=original.y
         }
@@ -135,31 +138,31 @@ ApplicationWindow {
         anchors.fill:parent;anchors.bottomMargin:app.transportHeight;spacing:0
         visible:!app.mini && !app.full
         Item {
-            Layout.fillWidth:true;Layout.preferredHeight:Math.max(65,Math.min(82,app.height*.09))
+            Layout.fillWidth:true;Layout.preferredHeight:app.headerHeight
             RowLayout {
-                anchors.fill:parent;anchors.leftMargin:app.width*.038;anchors.rightMargin:app.width*.028;spacing:12
+                anchors.fill:parent;anchors.leftMargin:app.chrome(app.width*.038);anchors.rightMargin:app.chrome(app.width*.028);spacing:app.chrome(12)
                 Item {
                     Layout.preferredWidth:brand.implicitWidth;Layout.preferredHeight:brand.implicitHeight;Layout.alignment:Qt.AlignVCenter
                     Row {
-                        id:brand;spacing:14
+                        id:brand;spacing:app.chrome(14)
                         Txt {text:"hibiki";px:34;font.letterSpacing:2.5*app.fontScale/100;anchors.verticalCenter:parent.verticalCenter}
                         Txt {text:"響";px:29;anchors.verticalCenter:parent.verticalCenter}
                     }
                     MouseArea {anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:app.go("home")}
                 }
-                Btn {glyph:"back";tip:"Voltar";visible:app.stack.length>0;onClicked:app.previous()}
+                ChromeBtn {glyph:"back";tip:"Voltar";visible:app.stack.length>0;onClicked:app.previous()}
                 Item {Layout.fillWidth:true}
                 Repeater {
                     model:[["home","Biblioteca"],["albums","Álbuns"],["artists","Artistas"]]
-                    Btn {
+                    ChromeBtn {
                         text:modelData[1];px:app.width>1100?24:20;rounding:0;ink:"#eeeeee"
                         active:app.page===modelData[0] || (modelData[0]==="albums" && app.page==="album") || (modelData[0]==="artists" && app.page==="artist")
                         onClicked:app.go(modelData[0])
-                        Rectangle {anchors.bottom:parent.bottom;anchors.horizontalCenter:parent.horizontalCenter;width:parent.width-30;height:1;color:app.accent;visible:parent.active}
+                        Rectangle {anchors.bottom:parent.bottom;anchors.horizontalCenter:parent.horizontalCenter;width:parent.width-app.chrome(30);height:1;color:app.accent;visible:parent.active}
                     }
                 }
-                Btn {glyph:"search";size:28;tip:"Pesquisar (Ctrl+F)";rounding:0;onClicked:{if(app.searchOpen){search.clear();app.searchOpen=false}else app.openSearch()}}
-                Btn {
+                ChromeBtn {glyph:"search";size:28;tip:"Pesquisar (Ctrl+F)";rounding:0;onClicked:{if(app.searchOpen){search.clear();app.searchOpen=false}else app.openSearch()}}
+                ChromeBtn {
                     glyph:"more";size:22;tip:"Biblioteca e opções";rounding:0;onClicked:libraryMenu.open()
                     Menu {
                         id:libraryMenu;y:parent.height;x:parent.width-width;width:258

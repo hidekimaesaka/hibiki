@@ -35,7 +35,7 @@ A visão de álbum apresenta a capa em grande formato, título, artista e faixas
 | Playlists | Criação, edição, duplicação, ordenação manual, coleções virtuais e importação/exportação M3U8. |
 | Reprodução | Fila editável, play/pause, anterior/próxima, seek, volume, repetição e ordem aleatória. |
 | Áudio | Decodificação FFmpeg, saída compartilhada e saída direta ALSA/WASAPI, informações do caminho do sinal. |
-| Interface | Tema monocromático, capas ampliadas na visão de álbum, cor de destaque selecionável, modo compacto e tela cheia, interface em português. |
+| Interface | Tema monocromático, tipografia Roboto, escala ajustável, capas ampliadas na visão de álbum, cor de destaque selecionável, modo compacto e tela cheia, interface em português. |
 | Integração | MPRIS/D-Bus no Linux e comandos multimídia da janela no Windows. |
 | Persistência | Banco SQLite e preferências locais, restauração de fila e posição. |
 
@@ -133,7 +133,7 @@ Uma playlist mantém referências às faixas do seu catálogo e sua ordem. No me
 
 ### Tamanho da fonte
 
-Abra **Configurações** pelo menu (⋯) ou com Ctrl + ,. Na opção **Tamanho da fonte**, arraste o controle ou use **A−** e **A+** para ajustar de 40% a 100% do tamanho original. O padrão é 50%; o botão **Restaurar** volta a esse valor. A prévia e a interface são atualizadas imediatamente e a escolha é salva nas preferências locais. Textos pequenos preservam o mínimo de 11 pixels.
+Abra **Configurações** pelo menu (⋯) ou com Ctrl + ,. Na opção **Tamanho da fonte**, arraste o controle ou use **A−** e **A+** para ajustar de 40% a 100% do tamanho original. O padrão é 50%; o botão **Restaurar** volta a esse valor. A prévia e a interface são atualizadas imediatamente e a escolha é salva nas preferências locais. Textos pequenos preservam o mínimo de 11 pixels. O cabeçalho e a barra de reprodução acompanham a escala, com dimensões e ícones proporcionais. A família Roboto é incorporada ao aplicativo para que a aparência seja consistente entre Linux e Windows.
 
 ![Controle de tamanho da fonte](docs/images/hibiki-configuracoes.png)
 
@@ -296,7 +296,7 @@ A versão 0.2.1 ajusta a tipografia da interface monocromática do Hibiki. Os te
 
 ## Dependências e distribuição
 
-O projeto usa bibliotecas de terceiros. Os respectivos projetos mantêm suas próprias licenças e condições de distribuição. As receitas de build registram os componentes empacotados e suas origens: Ubuntu 24.04, repositório MSYS2 UCRT64 e runtime AppImage. A versão inicial não especifica uma licença própria para o código Hibiki. Os pacotes incluem avisos de licença e listagens das versões do ambiente de compilação nos diretórios `usr/share/licenses/` (AppImage extraído) e `licenses/` (instalação Windows).
+O projeto usa bibliotecas de terceiros. Os respectivos projetos mantêm suas próprias licenças e condições de distribuição. A família Roboto foi obtida do pacote Ubuntu `fonts-roboto-unhinted` e os avisos de licença estão em `ui/fonts/Roboto-COPYRIGHT.txt` e `ui/fonts/Roboto-LICENSE.txt`. As receitas de build registram os componentes empacotados e suas origens: Ubuntu 24.04, repositório MSYS2 UCRT64 e runtime AppImage. A versão inicial não especifica uma licença própria para o código Hibiki. Os pacotes incluem avisos de licença e listagens das versões do ambiente de compilação nos diretórios `usr/share/licenses/` (AppImage extraído) e `licenses/` (instalação Windows).
 
 - Qt: https://www.qt.io/
 - FFmpeg: https://ffmpeg.org/

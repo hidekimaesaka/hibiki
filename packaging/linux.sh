@@ -31,6 +31,7 @@ find "$dest/usr" -type f \( -name '*.so*' -o -name hibiki \) -exec ldd {} + |
     done
 # Preserve the license notices and package versions from the build environment.
 mkdir -p "$dest/usr/share/licenses/ubuntu"
+install -m644 ui/fonts/Roboto-{COPYRIGHT,LICENSE}.txt "$dest/usr/share/licenses/"
 for notice in /usr/share/doc/*/copyright; do
     [[ -f "$notice" ]] || continue
     package=$(basename "$(dirname "$notice")")

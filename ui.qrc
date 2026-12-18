@@ -13,4 +13,9 @@
   <file>ui/logo.svg</file>
   <file>ui/sleeve.svg</file>
   <file>ui/welcome.png</file>
+  <file>ui/fonts/Roboto-Regular.ttf</file>
+  <file>ui/fonts/Roboto-Medium.ttf</file>
+  <file>ui/fonts/Roboto-Bold.ttf</file>
+  <file>ui/fonts/Roboto-COPYRIGHT.txt</file>
+  <file>ui/fonts/Roboto-LICENSE.txt</file>
 </qresource></RCC>
