@@ -29,6 +29,28 @@ pid=$!
 window=$(timeout 20s xdotool search --sync --name '^Hibiki$' | head -1)
 sleep 1
 
+assert_scale() {
+    for _ in $(seq 1 25); do
+        if grep -qx "fontScale=$1" "$XDG_CONFIG_HOME/Hibiki/Hibiki.conf" 2>/dev/null; then
+            echo "Saved font scale: $1%"
+            return
+        fi
+        sleep 0.2
+    done
+    echo "Font scale $1% was not saved" >&2
+    return 1
+}
+
+# Check the actual settings controls and persisted value, then restore the default.
+xdotool mousemove --window "$window" 700 110 click 1
+xdotool key --window "$window" ctrl+comma
+sleep 0.7
+xdotool mousemove --window "$window" 918 318 click 1
+assert_scale 55
+xdotool mousemove --window "$window" 898 264 click 1
+assert_scale 50
+xdotool mousemove --window "$window" 925 213 click 1
+
 assert_tracks() {
     python3 - "$XDG_DATA_HOME/Hibiki/Hibiki/hibiki.db" "$@" <<'PY'
 import sqlite3
@@ -53,7 +75,7 @@ PY
 }
 
 # Click the actual welcome-page button, choose the fixture folder, and accept.
-xdotool mousemove --window "$window" 825 420 click 1
+xdotool mousemove --window "$window" 825 391 click 1
 sleep 0.7
 xdotool mousemove --window "$window" 500 322 click 1
 xdotool mousemove --window "$window" 880 626 click 1
@@ -67,9 +89,9 @@ xdotool mousemove --window "$window" 880 626 click 1
 assert_tracks 'Folder test' 'File test'
 
 # Start playback through the songs view and verify that the track enters history.
-xdotool mousemove --window "$window" 1150 232 click 1
+xdotool mousemove --window "$window" 1160 201 click 1
 sleep 0.7
-xdotool mousemove --window "$window" 400 304 click --repeat 2 1
+xdotool mousemove --window "$window" 400 270 click --repeat 2 1
 python3 - "$XDG_DATA_HOME/Hibiki/Hibiki/hibiki.db" <<'PY'
 import sqlite3
 import sys

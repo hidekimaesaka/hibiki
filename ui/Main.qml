@@ -12,6 +12,11 @@ ApplicationWindow {
     title: player.current.title ? player.current.title+" · Hibiki":"Hibiki"
     color: "#050505"
     font.family: Qt.platform.os==="windows"?"Segoe UI":"Liberation Sans"
+    font.pixelSize: scaledFont(20)
+    property int fontScale:lib.fontScale()
+    onFontScaleChanged:lib.setFontScale(fontScale)
+    function scaledFont(px){return Math.max(11,Math.round(px*fontScale/100))}
+    function adjustFontScale(delta){fontScale=Math.max(40,Math.min(100,fontScale+delta))}
     palette.window: "#111111"; palette.base:"#080808"; palette.text:"#f2f2f2"
     palette.button:"#202020";palette.buttonText:"#eeeeee";palette.windowText:"#eeeeee"
     palette.light:"#292929";palette.midlight:"#363636";palette.mid:"#292929"
@@ -103,6 +108,7 @@ ApplicationWindow {
     Shortcut {sequence:"Ctrl+Right";onActivated:player.step(1)}
     Shortcut {sequence:"Ctrl+Left";onActivated:player.step(-1)}
     Shortcut {sequence:"Ctrl+F";onActivated:app.openSearch()}
+    Shortcut {sequence:"Ctrl+,";onActivated:app.settings()}
     Shortcut {sequence:"Ctrl+O";onActivated:files.open()}
     Shortcut {sequence:"Ctrl+N";onActivated:app.editList({})}
     Shortcut {sequence:"F5";onActivated:lib.scan([],true)}
@@ -136,7 +142,7 @@ ApplicationWindow {
                     Layout.preferredWidth:brand.implicitWidth;Layout.preferredHeight:brand.implicitHeight;Layout.alignment:Qt.AlignVCenter
                     Row {
                         id:brand;spacing:14
-                        Txt {text:"hibiki";px:34;font.letterSpacing:2.5;anchors.verticalCenter:parent.verticalCenter}
+                        Txt {text:"hibiki";px:34;font.letterSpacing:2.5*app.fontScale/100;anchors.verticalCenter:parent.verticalCenter}
                         Txt {text:"響";px:29;anchors.verticalCenter:parent.verticalCenter}
                     }
                     MouseArea {anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:app.go("home")}

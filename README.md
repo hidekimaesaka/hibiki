@@ -2,7 +2,7 @@
 
 Player de música local em C++20 e Qt Quick para computadores x86-64. O uso é offline. O Hibiki não baixa músicas, não exige conta e não envia o acervo a um servidor.
 
-[Baixar a versão 0.2.0](https://github.com/hidekimaesaka/Hibiki/releases/tag/v0.2.0) · [Todas as versões](https://github.com/hidekimaesaka/Hibiki/releases) · [Reportar problema](https://github.com/hidekimaesaka/Hibiki/issues)
+[Baixar a versão 0.2.1](https://github.com/hidekimaesaka/hibiki/releases/tag/v0.2.1) · [Todas as versões](https://github.com/hidekimaesaka/hibiki/releases) · [Reportar problema](https://github.com/hidekimaesaka/hibiki/issues)
 
 ## Sumário
 
@@ -112,7 +112,7 @@ A interface usa propriedades e métodos expostos por objetos C++ ao contexto QML
 
 ### Instalação
 
-Os binários pré-compilados e o arquivo `SHA256SUMS.txt` estão na página de [Releases](https://github.com/hidekimaesaka/Hibiki/releases). Para verificar a integridade em Linux, baixe os dois binários e o arquivo de hashes na mesma pasta, depois execute `sha256sum -c SHA256SUMS.txt`. No Windows, execute `Get-FileHash .\Hibiki-Setup-x64.exe -Algorithm SHA256` no PowerShell e compare com o hash publicado. Escolha o arquivo correspondente ao sistema operacional. A versão inicial é para computadores x86-64. O AppImage é portátil e o instalador Windows instala os arquivos no perfil do usuário. O projeto pode ser compilado a partir do código seguindo as instruções de desenvolvimento mais abaixo.
+Os binários pré-compilados e o arquivo `SHA256SUMS.txt` estão na página de [Releases](https://github.com/hidekimaesaka/hibiki/releases). Para verificar a integridade em Linux, baixe os dois binários e o arquivo de hashes na mesma pasta, depois execute `sha256sum -c SHA256SUMS.txt`. No Windows, execute `Get-FileHash .\Hibiki-Setup-x64.exe -Algorithm SHA256` no PowerShell e compare com o hash publicado. Escolha o arquivo correspondente ao sistema operacional. A versão inicial é para computadores x86-64. O AppImage é portátil e o instalador Windows instala os arquivos no perfil do usuário. O projeto pode ser compilado a partir do código seguindo as instruções de desenvolvimento mais abaixo.
 
 No Linux, se o arquivo estiver na pasta Downloads, abra um terminal nessa pasta e execute `chmod +x Hibiki-x86_64.AppImage` e `./Hibiki-x86_64.AppImage`. A saída compartilhada requer um servidor de áudio compatível com PulseAudio. No Windows, execute `Hibiki-Setup-x64.exe`, conclua o instalador e abra Hibiki no menu Iniciar. O instalador pode exibir o aviso de arquivo sem assinatura digital. Para desinstalar use o desinstalador instalado com o aplicativo; no Linux, exclua o AppImage quando não precisar mais dele. O catálogo é armazenado separadamente.
 
@@ -131,6 +131,12 @@ Para arquivos soltos, use **Escolher arquivos**. Também é possível arrastar a
 
 Uma playlist mantém referências às faixas do seu catálogo e sua ordem. No menu (⋯) do cabeçalho, abra **Playlists e coleções → Criar playlist**, preencha o nome e opcionalmente a descrição, capa e pasta. O editor oferece uma opção de coleção virtual. Para adicionar músicas, use o menu da faixa ou a ação de adicionar o álbum completo. A ordenação manual é habilitada na ordem padrão, com pesquisa e filtros limpos. O menu de playlist oferece duplicação, edição, exportação e remoção. A fila é a ordem imediata de reprodução e pode ser reordenada independentemente da playlist. O arquivo M3U8 permite transportar referências entre players, enquanto o banco local preserva os detalhes próprios do Hibiki.
 
+### Tamanho da fonte
+
+Abra **Configurações** pelo menu (⋯) ou com Ctrl + ,. Na opção **Tamanho da fonte**, arraste o controle ou use **A−** e **A+** para ajustar de 40% a 100% do tamanho original. O padrão é 50%; o botão **Restaurar** volta a esse valor. A prévia e a interface são atualizadas imediatamente e a escolha é salva nas preferências locais. Textos pequenos preservam o mínimo de 11 pixels.
+
+![Controle de tamanho da fonte](docs/images/hibiki-configuracoes.png)
+
 ### Teclas e controles
 
 | Atalho | Ação |
@@ -141,6 +147,7 @@ Uma playlist mantém referências às faixas do seu catálogo e sua ordem. No me
 | Ctrl + O | Importar arquivos. |
 | Ctrl + N | Criar playlist ou coleção. |
 | Ctrl + F | Focar a pesquisa. |
+| Ctrl + , | Abrir configurações. |
 | F5 | Atualizar arquivos e capas. |
 | F11 | Alternar tela cheia. |
 | Esc | Sair da tela cheia. |
@@ -192,7 +199,7 @@ O catálogo usa WAL (Write-Ahead Logging), queries parametrizadas, índices por 
 | Capa ou metadado desatualizado | Pressione F5 ou use o editor local. |
 | Reordenação de playlist desabilitada | Limpe pesquisa e filtros e volte à ordem padrão. |
 
-Para reportar um problema, abra uma [issue](https://github.com/hidekimaesaka/Hibiki/issues) com versão, sistema, ambiente gráfico, passos de reprodução e mensagens de erro quando disponíveis. Se for um problema de áudio, informe formato, taxa, profundidade, dispositivo e backend utilizado. Remova caminhos pessoais ou outros dados sensíveis antes de compartilhar logs.
+Para reportar um problema, abra uma [issue](https://github.com/hidekimaesaka/hibiki/issues) com versão, sistema, ambiente gráfico, passos de reprodução e mensagens de erro quando disponíveis. Se for um problema de áudio, informe formato, taxa, profundidade, dispositivo e backend utilizado. Remova caminhos pessoais ou outros dados sensíveis antes de compartilhar logs.
 
 ## Abrir
 
@@ -285,7 +292,7 @@ A validação para uma versão estável deve incluir a execução em hardware de
 
 ## Validação e estado da versão
 
-A versão 0.2.0 atualiza a interface monocromática do Hibiki. Os testes automatizados abrangem importação, atualização e relocalização de arquivos, listas, favoritos, decodificação, transição gapless, reprodução compartilhada em saída virtual e pesquisa em 50 mil registros. O caso opcional de preview usa uma fixture local quando configurada. O cenário de integração no Linux usa PulseAudio virtual e um dispositivo ALSA de arquivo. O AppImage foi aberto no KDE Wayland com renderização por software. O teste de interface do pacote usa Xvfb e arquivos de áudio sintéticos para verificar importação por pasta, seleção de arquivo, reprodução e cancelamento. O Windows é compilado de forma cruzada; a execução em um PC Windows e a saída exclusiva em DAC real ainda requerem validação.
+A versão 0.2.1 ajusta a tipografia da interface monocromática do Hibiki. Os testes automatizados abrangem importação, atualização e relocalização de arquivos, listas, favoritos, decodificação, transição gapless, reprodução compartilhada em saída virtual e pesquisa em 50 mil registros. O caso opcional de preview usa uma fixture local quando configurada. O cenário de integração no Linux usa PulseAudio virtual e um dispositivo ALSA de arquivo. O AppImage foi aberto no KDE Wayland com renderização por software. O teste de interface do pacote usa Xvfb e arquivos de áudio sintéticos para verificar importação por pasta, seleção de arquivo, reprodução e cancelamento. O Windows é compilado de forma cruzada; a execução em um PC Windows e a saída exclusiva em DAC real ainda requerem validação.
 
 ## Dependências e distribuição
 

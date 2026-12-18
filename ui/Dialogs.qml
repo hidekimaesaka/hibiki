@@ -53,11 +53,17 @@ Item {
         nameFilters:["Playlist (*.m3u8)"];onAccepted:lib.exportList(Number(app.key),selectedFile)}
     Popup {
         id:box;parent:Overlay.overlay;anchors.centerIn:parent
-        width:490;modal:true;focus:true;padding:24
+        width:490;height:Math.min(panel.implicitHeight+topPadding+bottomPadding,app.height-40)
+        modal:true;focus:true;padding:24
         background:Rectangle {color:"#101010";radius:0;border.color:"#555555"}
         Overlay.modal:Rectangle {color:"#99000000"}
         onClosed:host.chosen=-2
-        contentItem:ColumnLayout {
+        contentItem:ScrollView {
+            id:scroll
+            clip:true;contentWidth:availableWidth;contentHeight:panel.implicitHeight
+            ScrollBar.horizontal.policy:ScrollBar.AlwaysOff
+            ColumnLayout {
+            id:panel;width:scroll.availableWidth
             spacing:14
             RowLayout {
                 Layout.fillWidth:true
@@ -99,6 +105,27 @@ Item {
             }
             ColumnLayout {
                 visible:host.mode==="settings";Layout.fillWidth:true;spacing:14
+                RowLayout {
+                    Layout.fillWidth:true
+                    Txt {text:"Tamanho da fonte";px:24;strong:true;Layout.fillWidth:true}
+                    Txt {text:app.fontScale+"%";px:24;strong:true}
+                    Btn {text:"Restaurar";tip:"Voltar ao tamanho padrão (50%)";onClicked:app.fontScale=50}
+                }
+                RowLayout {
+                    Layout.fillWidth:true;spacing:12
+                    Btn {text:"A−";px:27;tip:"Diminuir fonte";outlined:true;enabled:app.fontScale>40;onClicked:app.adjustFontScale(-5)}
+                    Bar {
+                        Layout.fillWidth:true;from:40;to:100;stepSize:5;snapMode:Slider.SnapAlways
+                        value:app.fontScale;onMoved:app.fontScale=Math.round(value)
+                        Accessible.name:"Tamanho da fonte"
+                    }
+                    Btn {text:"A+";px:27;tip:"Aumentar fonte";outlined:true;enabled:app.fontScale<100;onClicked:app.adjustFontScale(5)}
+                }
+                Rectangle {
+                    Layout.fillWidth:true;Layout.preferredHeight:Math.max(42,previewText.implicitHeight+20)
+                    border.color:"#555555";color:"#080808"
+                    Txt {id:previewText;anchors.centerIn:parent;text:"Prévia da fonte";px:30}
+                }
                 Txt {text:"Cor de destaque";strong:true}
                 Row {
                     spacing:14
@@ -171,6 +198,7 @@ Item {
                     Btn {Layout.fillWidth:true;glyph:"gear";text:"Configurar saída";fill:"#222222";onClicked:host.settings()}
                 }
             }
+        }
         }
     }
 }

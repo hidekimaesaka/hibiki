@@ -31,6 +31,8 @@ public:
         return saved=="#bcf582" ? "#ffffff" : saved;
     }
     Q_INVOKABLE void setTint(QString tint) {QSettings().setValue("accent",tint);}
+    Q_INVOKABLE int fontScale() const {return qBound(40,QSettings().value("fontScale",50).toInt(),100);}
+    Q_INVOKABLE void setFontScale(int percent) {QSettings().setValue("fontScale",qBound(40,percent,100));}
     bool busy() const { return watcher.isRunning(); }
     int total() const {return size;}
     QVariantList lists() const {return savedLists;}

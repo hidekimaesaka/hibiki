@@ -38,7 +38,7 @@ RowLayout {
                 Txt {
                     Layout.fillWidth:true
                     px:view.detailPage?Math.min(91,Math.max(38,content.width*.145)):38
-                    font.letterSpacing:view.detailPage?-1.6:-.5
+                    font.letterSpacing:(view.detailPage?-1.6:-.5)*app.fontScale/100
                     text:view.listPage?app.playlist.title||"":view.albumPage?view.info.album||app.heading:app.page==="home"?"Biblioteca":app.names[app.page]||app.heading
                     wrapMode:Text.WordWrap;maximumLineCount:2
                 }

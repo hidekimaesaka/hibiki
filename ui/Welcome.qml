@@ -17,7 +17,7 @@ RowLayout {
     }
     ColumnLayout {
         Layout.fillWidth:true;Layout.alignment:Qt.AlignVCenter;spacing:22
-        Txt {Layout.fillWidth:true;text:"Sua biblioteca.";px:Math.min(68,Math.max(40,app.width*.05));font.letterSpacing:-1.8;wrapMode:Text.WordWrap}
+        Txt {Layout.fillWidth:true;text:"Sua biblioteca.";px:Math.min(68,Math.max(40,app.width*.05));font.letterSpacing:-1.8*app.fontScale/100;wrapMode:Text.WordWrap}
         Txt {Layout.fillWidth:true;text:"Adicione suas músicas locais.";px:Math.min(26,app.width*.022);color:app.muted;wrapMode:Text.WordWrap}
         Rectangle {Layout.fillWidth:true;height:1;color:app.hairline;Layout.topMargin:8}
         Btn {Layout.fillWidth:true;leading:true;glyph:"folders";text:"Adicionar pasta";px:21;rounding:0;implicitHeight:48;onClicked:app.pickFolder()}
